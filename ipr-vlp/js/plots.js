@@ -1,5 +1,4 @@
 /* global Plotly */
-import { vogelD } from './ipr.js';
 
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 export function theme() {
@@ -86,17 +85,6 @@ export function createPlots() {
     }), CONFIG);
   }
 
-  function dimless(R) {
-    const data = [];
-    const xs = Array.from({ length: 101 }, (_, i) => i / 100);
-    data.push({ x: xs.map(vogelD), y: xs, mode: 'lines', name: 'Vogel reference', line: { color: T.muted, width: 1.5, dash: 'dot' }, hoverinfo: 'skip' });
-    for (const m of R.models) {
-      const qm = m.qmax;
-      data.push({ x: m.curve.q.map((q) => q / qm), y: m.curve.pwf.map((p) => p / R.P.pr), mode: 'lines', name: m.meta.short, line: { color: T[MODEL_COLOR[m.id]], width: 2.5 },
-        hovertemplate: `${m.meta.short}<br>q/qmax = %{x:.3f}<br>pwf/p̄r = %{y:.3f}<extra></extra>` });
-    }
-    Plotly.react(el('p-dimless'), data, layout(T, 'q / qmax', 'pwf / p̄r', { xaxis: { range: [0, 1.02] }, yaxis: { range: [0, 1.02] } }), CONFIG);
-  }
 
   function traverseFig(R) {
     const P = R.P, data = [], shapes = [], ann = [];
@@ -116,7 +104,7 @@ export function createPlots() {
     data.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: 'markers', showlegend: false, marker: { size: 9, color: T.front }, hoverinfo: 'skip' });
     ann.push({ x: P.pwh, y: c.zeq, text: `① pwh ${fmt(P.pwh)} psig → zeq ${fmt(c.zeq)} ft`, showarrow: false, xanchor: 'left', yanchor: 'bottom', xshift: 6, font: { size: 11, color: T.front } });
     ann.push({ x: 0, y: c.ztot, text: `② zeq + D = ${fmt(c.ztot)} ft`, showarrow: false, xanchor: 'left', yanchor: 'bottom', font: { size: 11, color: T.front } });
-    ann.push({ x: c.pwf, y: c.ztot, text: `③ pwf = ${fmt(c.pwf)} psig`, showarrow: false, xanchor: 'left', yanchor: 'top', xshift: 6, font: { size: 11, color: T.front } });
+    ann.push({ x: c.pwf, y: c.ztot, text: `③ pwf = ${fmt(c.pwf)} psig`, showarrow: false, xanchor: 'right', yanchor: 'bottom', xshift: -6, yshift: 4, bgcolor: alpha(T.bg, 0.9), font: { size: 11, color: T.front } });
     const xMax = Math.max(c.pwf * 1.25, P.pr * 0.6);
     Plotly.react(el('p-traverse'), data, layout(T, 'Pressure (psig)', 'Depth (ft)', {
       xaxis: { range: [0, xMax], side: 'top' }, yaxis: { range: [R.maxDepth, 0] }, shapes, annotations: ann, margin: { t: 44, b: 16 },
@@ -124,30 +112,9 @@ export function createPlots() {
     }), CONFIG);
   }
 
-  function partsFig(R) {
-    const v = R.vlp, q = v.map((x) => x.q);
-    const data = [
-      { x: q, y: v.map((x) => x.pwf - R.P.pwh), name: 'Total pwf − pwh', mode: 'lines', line: { color: T.vlp, width: 3 }, hovertemplate: '%{y:.0f} psi<extra>total</extra>' },
-      { x: q, y: v.map((x) => x.el), name: 'Hydrostatic (holdup)', mode: 'lines', line: { color: T.c1, width: 2.5 }, hovertemplate: '%{y:.0f} psi<extra>hydrostatic</extra>' },
-      { x: q, y: v.map((x) => x.fr), name: 'Friction', mode: 'lines', line: { color: T.c2, width: 2.5 }, hovertemplate: '%{y:.0f} psi<extra>friction</extra>' },
-    ];
-    Plotly.react(el('p-parts'), data, layout(T, 'Liquid rate q (STB/d)', 'Pressure difference (psi)', { yaxis: { rangemode: 'tozero' } }), CONFIG);
-  }
 
-  function holdupFig(R) {
-    const tr = R.real;
-    const data = [
-      { x: tr.st.map((s) => s.HL), y: tr.z, name: 'Liquid holdup HL', mode: 'lines', line: { color: T.c1, width: 2.5 }, customdata: tr.st.map((s) => s.pattern), hovertemplate: 'HL = %{x:.3f}<br>%{customdata}<br>depth %{y:.0f} ft<extra></extra>' },
-      { x: tr.st.map((s) => s.lam), y: tr.z, name: 'No-slip fraction λL', mode: 'lines', line: { color: T.c3, width: 2, dash: 'dash' }, hovertemplate: 'λL = %{x:.3f}<extra></extra>' },
-    ];
-    const pats = [];
-    tr.st.forEach((s, i) => { if (!pats.length || pats[pats.length - 1].p !== s.pattern) pats.push({ p: s.pattern, z: tr.z[i] }); });
-    const ann = pats.map((q) => ({ x: 1, xref: 'paper', y: q.z, text: q.p, showarrow: false, xanchor: 'right', yanchor: 'top', font: { size: 10, color: T.muted } }));
-    const shapes = pats.slice(1).map((q) => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: q.z, y1: q.z, line: { color: T.line, width: 1, dash: 'dot' } }));
-    Plotly.react(el('p-holdup'), data, layout(T, 'Volume fraction', 'Depth (ft)', { xaxis: { range: [0, 1.02] }, yaxis: { range: [R.w.depth, 0] }, annotations: ann, shapes }), CONFIG);
-  }
 
   return {
-    all(R, sens, baseline) { T = theme(); nodal(R, sens, baseline); dimless(R); traverseFig(R); partsFig(R); holdupFig(R); },
+    all(R, sens, baseline) { T = theme(); nodal(R, sens, baseline); traverseFig(R); },
   };
 }

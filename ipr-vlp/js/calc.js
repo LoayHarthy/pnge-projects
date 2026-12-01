@@ -121,7 +121,7 @@ export function renderHand(R) {
   const pick = (nice.length >= 3 ? nice : [qTop * 0.2, qTop * 0.4, qTop * 0.6, qTop * 0.8, qTop].map(Math.round))
     .map((q) => ({ q, ...vlpPoint(R.f, R.w, q, { method: P.corr, vlpMethod: P.vlpMethod }) }));
   out.push(step(2, 'VLP: read gradient (pressure traverse) curves', [
-    `<p><b>Charts to use.</b> Published gradient curves, such as Gilbert (1954) or Brown's <i>The Technology of Artificial Lift Methods</i>, Vol. 1 (1977). Each sheet is for one tubing size and one liquid rate (and water fraction); each line on a sheet is one gas–liquid ratio. The site draws the same kind of curves for your exact inputs (Plots tab: “Gradient curves”).</p>`,
+    `<p><b>Charts to use.</b> Published gradient curves, such as Gilbert (1954) or Brown's <i>The Technology of Artificial Lift Methods</i>, Vol. 1 (1977). Each sheet is for one tubing size and one liquid rate (and water fraction); each line on a sheet is one gas–liquid ratio. The site draws the same kind of curves for your exact inputs (the “Gradient (traverse) curves” plot).</p>`,
     `<ol class="steps-ol">
       <li>Choose the sheet for your tubing size and liquid rate, and the line for your GLR = ${f0(R.glr)} scf/STB.</li>
       <li>Enter the pressure axis (top) at the wellhead pressure pwh = ${f0(P.pwh)} psig, go down to the GLR line and read the equivalent depth zeq.</li>
