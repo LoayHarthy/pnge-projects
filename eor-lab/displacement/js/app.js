@@ -1,7 +1,7 @@
-import { PRESETS, UNIT_SYSTEMS, solve, history, snapshot, exploreSw, normalize } from './physics.js?v=2';
-import { renderHeader, loadShared, saveShared } from '../../shared/common.js?v=2';
-import { createPlots } from './plots.js?v=2';
-import { renderCalc, renderTheory, fx, fs } from './calc.js?v=2';
+import { PRESETS, UNIT_SYSTEMS, solve, history, snapshot, exploreSw, normalize } from './physics.js?v=3';
+import { renderHeader, loadShared, saveShared } from '../../shared/common.js?v=3';
+import { createPlots } from './plots.js?v=3';
+import { renderCalc, renderTheory, fx, fs } from './calc.js?v=3';
 
 // ---------- parameter definitions ----------
 const GROUPS = [

@@ -1,7 +1,7 @@
 /* global Plotly */
-import { renderHeader, loadShared, saveShared, SHARED_DEFAULTS, mobilityRatio, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, alpha, fx, fs, eq, step, table, chartTag } from '../shared/common.js?v=2';
-import * as S from './sweepcalc.js?v=2';
-import { FIG410, eaBT, eaFromFw } from './charts.js?v=2';
+import { stepM, setupSubpages, renderHeader, loadShared, saveShared, SHARED_DEFAULTS, mobilityRatio, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, alpha, fx, fs, eq, step, table, chartTag } from '../shared/common.js?v=3';
+import * as S from './sweepcalc.js?v=3';
+import { FIG410, eaBT, eaFromFw } from './charts.js?v=3';
 
 renderHeader('sweep.html');
 const LOCAL = {
@@ -16,10 +16,11 @@ const state = { ...loadShared(), ...LOCAL };
 let layers = LAYERS0.map((l) => ({ ...l }));
 const groups = [
   { id: 'sh', title: 'Rock and fluids (shared)', note: 'Set M = (krw/μw)/(kro/μo) for the five-spot and layer models.' },
-  { id: 'vb', title: 'Volume balance' },
-  { id: 'fs', title: 'Five-spot pattern' },
-  { id: 'ly', title: 'Layered reservoir' },
-  { id: 'gr', title: 'Gravity (Craig, Spivak)' },
+  { id: 'bo', title: 'Oil volume factor' },
+  { id: 'vb', m: 'vb', title: 'Volume balance' },
+  { id: 'fs', m: 'fs cl', title: 'Five-spot pattern' },
+  { id: 'ly', m: 'ly', title: 'Layered reservoir' },
+  { id: 'gr', m: 'gr', title: 'Gravity (Craig, Spivak)' },
 ];
 const defs = [
   { k: 'Siw', g: 'sh', sym: 'Swi', nm: 'Initial water saturation', u: 'fraction', r: [0.05, 0.6, 0.01], shared: true, help: 'Soi = 1 − Swi.' },
@@ -29,7 +30,7 @@ const defs = [
   { k: 'muW', g: 'sh', sym: 'μw', nm: 'Water viscosity', u: 'cP', r: [0.3, 5, 0.05], shared: true },
   { k: 'muO', g: 'sh', sym: 'μo', nm: 'Oil viscosity', u: 'cP', r: [0.5, 100, 0.5], shared: true },
   { k: 'Vp', g: 'vb', sym: 'Vp', nm: 'Pore volume', u: 'm³', r: [100, 10000, 50] },
-  { k: 'Bo', g: 'vb', sym: 'Bo', nm: 'Oil formation volume factor', u: 'res/ST', r: [1, 2, 0.01] },
+  { k: 'Bo', g: 'bo', sym: 'Bo', nm: 'Oil formation volume factor', u: 'res/ST', r: [1, 2, 0.01] },
   { k: 'acres', g: 'fs', sym: 'A', nm: 'Pattern area', u: 'acres', r: [5, 80, 1] },
   { k: 'hfs', g: 'fs', sym: 'h', nm: 'Thickness', u: 'ft', r: [5, 100, 1] },
   { k: 'phifs', g: 'fs', sym: 'φ', nm: 'Porosity', u: 'fraction', r: [0.05, 0.35, 0.01] },
@@ -55,18 +56,18 @@ const defs = [
 const panel = buildPanel(document.getElementById('panel'), groups, defs, state, render);
 const minis = bindMinis(state, render);
 const EX = [
-  ['Case P', { Vp: 1000, Siw: 0.4, Sor: 0.25, vbEa: 0.7, vbEi: 1, Bo: 1.25, vbEvA: 0.85, vbSorB: 0.15 }],
-  ['Ex. 1: five-spot, WOR 20', { acres: 20, hfs: 20, phifs: 0.2, kfs: 50, dpfs: 1250, rw: 0.5, Bo: 1, Siw: 0.2, Sor: 0.25, krwMax: 0.27, kroMax: 0.94, muO: 10, muW: 1, WOR: 20 }],
-  ['Ex. 2: Claridge', { acres: 20, hfs: 20, phifs: 0.2, Siw: 0.25, Sor: 0, muO: 2, muS: 0.04, Fi: 1, Bo: 1 }],
-  ['Case L: water', { Lly: 350, Wly: 100, phily: 0.18, dPly: 500, krwMax: 0.27, kroMax: 0.94, muO: 20, muW: 1, muInj: 1, Siw: 0.2, Sor: 0.25 }, [{ k: 100, h: 5 }, { k: 20, h: 5 }]],
-  ['Case L: M = 1', { Lly: 350, Wly: 100, phily: 0.18, dPly: 500, krwMax: 0.27, kroMax: 0.94, muO: 20, muW: 1, muInj: 5.745, Siw: 0.2, Sor: 0.25 }, [{ k: 100, h: 5 }, { k: 20, h: 5 }]],
-  ['Ex. 3: three layers', { krwMax: 0.27, kroMax: 0.94, muO: 20, muInj: 5.745 }, [{ k: 300, h: 5 }, { k: 100, h: 5 }, { k: 30, h: 5 }]],
-  ['Ex. 7: layered five-spot', { krwMax: 0.4, kroMax: 0.98, muW: 1, muO: 2.5, muInj: 1, Siw: 0.25, Sor: 0.3 }, [{ k: 150, h: 8 }, { k: 60, h: 12 }]],
-  ['Ex. 4: Craig', { uFt: 0.075, Lg: 300, hg: 10, kg: 200, drho: 0.15, muOg: 2.3, Mg: 1, Vpg: 100000, Siw: 0.25, Sor: 0, Bo: 1 }],
-  ['Ex. 5: Spivak', { uFt: 0.00822, Aflow: 1000, kg: 200, kV: 50, drho: 0.15, muOg: 5, Mg: 5, Np0: 100000 }],
-  ['Case G: pressure scales', { uFt: 0.2835, Lg: 328.1, hg: 32.81, kg: 1013, drho: 0.15, muOg: 2 }],
+  ['Case P', { Vp: 1000, Siw: 0.4, Sor: 0.25, vbEa: 0.7, vbEi: 1, Bo: 1.25, vbEvA: 0.85, vbSorB: 0.15 }, null, 'vb'],
+  ['Ex. 1: five-spot, WOR 20', { acres: 20, hfs: 20, phifs: 0.2, kfs: 50, dpfs: 1250, rw: 0.5, Bo: 1, Siw: 0.2, Sor: 0.25, krwMax: 0.27, kroMax: 0.94, muO: 10, muW: 1, WOR: 20 }, null, 'fs'],
+  ['Ex. 2: Claridge', { acres: 20, hfs: 20, phifs: 0.2, Siw: 0.25, Sor: 0, muO: 2, muS: 0.04, Fi: 1, Bo: 1 }, null, 'cl'],
+  ['Case L: water', { Lly: 350, Wly: 100, phily: 0.18, dPly: 500, krwMax: 0.27, kroMax: 0.94, muO: 20, muW: 1, muInj: 1, Siw: 0.2, Sor: 0.25 }, [{ k: 100, h: 5 }, { k: 20, h: 5 }], 'ly'],
+  ['Case L: M = 1', { Lly: 350, Wly: 100, phily: 0.18, dPly: 500, krwMax: 0.27, kroMax: 0.94, muO: 20, muW: 1, muInj: 5.745, Siw: 0.2, Sor: 0.25 }, [{ k: 100, h: 5 }, { k: 20, h: 5 }], 'ly'],
+  ['Ex. 3: three layers', { krwMax: 0.27, kroMax: 0.94, muO: 20, muInj: 5.745 }, [{ k: 300, h: 5 }, { k: 100, h: 5 }, { k: 30, h: 5 }], 'ly'],
+  ['Ex. 7: layered five-spot', { krwMax: 0.4, kroMax: 0.98, muW: 1, muO: 2.5, muInj: 1, Siw: 0.25, Sor: 0.3 }, [{ k: 150, h: 8 }, { k: 60, h: 12 }], 'ly'],
+  ['Ex. 4: Craig', { uFt: 0.075, Lg: 300, hg: 10, kg: 200, drho: 0.15, muOg: 2.3, Mg: 1, Vpg: 100000, Siw: 0.25, Sor: 0, Bo: 1 }, null, 'gr'],
+  ['Ex. 5: Spivak', { uFt: 0.00822, Aflow: 1000, kg: 200, kV: 50, drho: 0.15, muOg: 5, Mg: 5, Np0: 100000 }, null, 'gr'],
+  ['Case G: pressure scales', { uFt: 0.2835, Lg: 328.1, hg: 32.81, kg: 1013, drho: 0.15, muOg: 2 }, null, 'gr'],
 ];
-document.getElementById('examples').innerHTML = '<span class="lbl">Slide examples</span>' + EX.map(([n], i) => `<button type="button" class="ghost small" data-ex="${i}">${n}</button>`).join('');
+document.getElementById('examples').innerHTML = '<span class="lbl">Slide examples</span>' + EX.map(([n, , , m], i) => `<button type="button" class="ghost small" data-ex="${i}" data-m="${m}">${n}</button>`).join('');
 document.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => {
   const [, vals, ly] = EX[+b.dataset.ex];
   Object.assign(state, vals);
@@ -76,6 +77,7 @@ document.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click'
 document.getElementById('reset').addEventListener('click', () => { Object.assign(state, SHARED_DEFAULTS, LOCAL); layers = LAYERS0.map((l) => ({ ...l })); lyT = 0; buildLayerTable(); panel.sync(); minis.sync(); render(); });
 setupTabs();
 onThemeChange(render);
+setupSubpages([{ id: 'vb', label: 'Volume balance' }, { id: 'fs', label: 'Five-spot (Caudle–Witte)' }, { id: 'cl', label: 'Miscible (Claridge)' }, { id: 'ly', label: 'Layers (Dykstra–Parsons)' }, { id: 'gr', label: 'Gravity (Craig, Spivak)' }]);
 const $ = (id) => document.getElementById(id);
 const ro = (items) => items.map(([k, v, c]) => `<span class="ro ${c || ''}"><i>${k}</i> ${v}</span>`).join('');
 
@@ -183,14 +185,14 @@ function render() {
   const yBT = S.dpAtBreakthrough(layers.map((l) => l.k), ly.M);
   $('calc').innerHTML = [
     `<p class="intro">Chapter 5 equations with your current values. Values marked ${chartTag} come from the digitized slide charts.</p>`,
-    step(1, 'Volume balance (Case P)', [
+    stepM('vb', 1, 'Volume balance (Case P)', [
       eq(`E_V = E_A × E_I = ${fx(state.vbEa, 2)} × ${fx(state.vbEi, 2)} = ${fx(vb.Ev, 4)}`),
       eq(`V_o,prod = Vp E_V (Soi − Sor) = ${fs(state.Vp, 5)} × ${fx(vb.Ev, 4)} × (${fx(Soi, 2)} − ${fx(Sor, 2)}) = ${fs(vb.prod, 5)} m³`),
       table(['Oil inventory', 'Equation', 'm³'], [['Produced', 'Vp E_V (Soi − Sor)', fs(vb.prod, 5)], ['Remaining in contact', 'Vp E_V Sor', fs(vb.inContact, 5)], ['Remaining outside contact', 'Vp (1 − E_V) Soi', fs(vb.outside, 5)], ['Initial oil', 'Vp Soi', fs(vb.initial, 5)]]),
       eq(`E_D = (Soi − Sor)/Soi = ${fx(vb.ED, 4)}     E = E_V E_D = ${fx(vb.E, 4)}     Np = ${fs(vb.prod, 5)}/${state.Bo} = ${fs(vb.Np, 5)} ST m³`),
       eq(`Option A: ${fs(state.Vp, 5)} × ${fx(state.vbEvA, 2)} × ${fx(Soi - Sor, 2)} = ${fs(optA, 5)} m³     Option B: ${fs(state.Vp, 5)} × ${fx(vb.Ev, 2)} × ${fx(Soi - state.vbSorB, 2)} = ${fs(optB, 5)} m³`),
     ].join('')),
-    step(2, 'Five-spot waterflood, Caudle–Witte (Example 1 sequence)', [
+    stepM('fs', 2, 'Five-spot waterflood, Caudle–Witte (Example 1 sequence)', [
       eq(`1. M = (krw/μw)/(kro/μo) = (${state.krwMax}/${state.muW})/(${state.kroMax}/${state.muO}) = ${fx(M, 3)};  fw = WOR/(1 + WOR) = ${fx(cw.fw, 3)}`),
       eq(`2. Fig. 4.10: E_A ≈ ${fx(cw.Ea, 3)}` + ' ' + chartTag),
       eq(`3. Vp = A × 43,560 × h × φ / 5.615 = ${fs(cw.Vp, 6)} bbl;  Vpd = Vp (Soi − Sor) = ${fs(cw.Vpd, 6)} bbl;  Np = E_A Vpd/Bo = ${fs(cw.Np, 5)} STB`),
@@ -199,12 +201,12 @@ function render() {
       eq(`6. Fig. 4.11: γ ≈ ${fx(cw.gamma, 2)} → q = γ i = ${fx(cw.q, 1)} B/D;  qo = q/(1 + WOR) = ${fx(cw.qo, 2)} B/D;  qw = ${fx(cw.qw, 2)} B/D` + ' ' + chartTag),
       eq(`Recovery = E_A (Soi − Sor)/Soi = ${fx(cw.RF, 4)}`),
     ].join('')),
-    step(3, 'Miscible flood, Claridge (Example 2)', [
+    stepM('cl', 3, 'Miscible flood, Claridge (Example 2)', [
       eq(`M = μo/μs = ${state.muO}/${state.muS} = ${fs(Mm, 4)};  Fbt = √[0.9/(M + 1.1)] = ${fx(cl.Fbt, 4)};  Fμ = [0.78 + 0.22 M^0.25]⁴ = ${fx(cl.Fmu, 4)}`),
       cl.beforeBT ? eq(`Fi = ${fx(state.Fi, 3)} ≤ Fbt → R = Fi = ${fx(cl.R, 4)}`) : eq(`C = (1.6/Fμ^0.61) [(Fi − Fbt)/(1 − Fbt)]^(1.28/Fμ^0.26) = ${fx(cl.C, 4)};  R = (Fbt + C)/(1 + C) = ${fx(cl.R, 4)}`),
       eq(`Vpd = Vp Soi = ${fs(VpdMis, 6)} bbl (Sor = 0 for a miscible flood);  Np = R Vpd/Bo = ${fs(cl.R * VpdMis / state.Bo, 5)} STB`),
     ].join('')),
-    step(4, 'Layered reservoir (Case L / Dykstra–Parsons)', [
+    stepM('ly', 4, 'Layered reservoir (Case L / Dykstra–Parsons)', [
       eq(`M = (krw/μinj)/(kro/μo) = (${state.krwMax}/${state.muInj})/(${state.kroMax}/${state.muO}) = ${fx(ly.M, 4)};  ΔS = 1 − Swi − Sor = ${fx(1 - state.Siw - Sor, 2)}`),
       eq(`t = φ ΔS [M L x + (1 − M) x²/2] / [6.327 k (krw/μinj) ΔP]     (t days, x and L ft, k darcy, ΔP psi)`),
       table(['Layer', 'k (mD)', 'h (ft)', 'tBT (d)', `x at ${fs(ly.t, 4)} d (ft)`, 'q (B/D)', 'Np (STB)', 'y at first BT'],
@@ -212,12 +214,12 @@ function render() {
       eq(`E_V = Σ(V_p,i y_i)/ΣV_p,i = ${fx(ly.r.Ev, 4)};  Wi = ${fs(ly.r.Wi, 6)} bbl;  Np = ${fs(ly.r.Np, 6)} STB;  Wp = ${fs(ly.r.Wp, 6)} bbl;  WOR = ${isFinite(ly.r.WOR) ? fx(ly.r.WOR, 3) : '∞'}`),
       eq(`At first breakthrough (slide 69): M y + (1 − M) y²/2 = (k_i/k_fast)(M + 1)/2 → E_i = ${fx(layers.reduce((s, l, i) => s + l.h * yBT[i], 0) / layers.reduce((s, l) => s + l.h, 0), 4)} (pore-volume weighted)`),
     ].join('')),
-    step(5, 'Layered five-spot at first breakthrough (Example 7)', [
+    stepM('ly', 5, 'Layered five-spot at first breakthrough (Example 7)', [
       eq(`Fig. 4.9 breakthrough curve at M = ${fx(ly.M, 3)}: E_A of the fastest layer ≈ ${fx(lf.Ea1, 3)}` + ' ' + chartTag),
       eq(`E_A,i = (k_i/k_fast) E_A,fast (equal area and φ):  ${lf.Ea.map((e, i) => `layer ${i + 1}: ${fx(e, 3)}`).join(',  ')}`),
       eq(`E_V = Σ(h_i E_A,i)/Σh_i = ${fx(lf.Ev, 4)}`),
     ].join('')),
-    step(6, 'Gravity', [
+    stepM('gr', 6, 'Gravity', [
       eq(`Pressure scales (Case G): Δp_v = μuL/k = ${fs(gs.dpv / 1000, 4)} kPa;  Δp_g = Δρ g H = ${fs(gs.dpg / 1000, 4)} kPa;  ratio = ${fs(gs.ratio, 4)}`),
       eq(`Craig: u = ${state.uFt} ft/day ÷ 5.615 = ${fs(cr.u, 4)} B/(D·ft²);  R_v/g = 2,050 u μo L/(k Δρ h) = ${fs(cr.Rvg, 4)};  Fig. 4.17 at M = ${state.Mg}: E_i,bt ≈ ${fx(Ei, 2)}` + ' ' + chartTag),
       eq(`Np,bt = E_i,bt Vpd/Bo = ${fx(Ei, 2)} × ${fs(Vpd, 6)} / ${state.Bo} = ${fs(Ei * Vpd / state.Bo, 5)} STB`),

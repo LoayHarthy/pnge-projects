@@ -1,5 +1,5 @@
 // Chapter 5 (macroscopic displacement efficiency) equations from the slides.
-import { eaFromFw, fiFromEa, gammaFig, eaBT, craigEi, spivakE } from './charts.js?v=2';
+import { eaFromFw, fiFromEa, gammaFig, eaBT, craigEi, spivakE } from './charts.js?v=3';
 
 /** Case P volume balance (slides 6–16). */
 export function volumeBalance({ Vp, Soi, Sor, Ea, Ei, Bo }) {

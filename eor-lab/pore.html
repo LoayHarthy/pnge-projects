@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="shared/style.css?v=2">
-<link rel="stylesheet" href="shared/lab.css?v=2">
+<link rel="stylesheet" href="shared/style.css?v=3">
+<link rel="stylesheet" href="shared/lab.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 </head>
 <body>
@@ -28,46 +28,46 @@
         <button type="button" role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Calculation sheet</button>
       </nav>
       <section class="panel" id="panel-exp" role="tabpanel"><div class="cards">
-        <article class="card">
+        <article data-m="cap" class="card">
           <h3>Capillary rise <small>slides 16–18, Eq. 6–7</small></h3>
           <p class="notice">Water climbs higher in <b>thinner tubes</b> and when it <b>wets</b> the glass better. Above θ = 90° the liquid is pushed down, as mercury is.</p>
           <svg id="cap-svg" class="viz" viewBox="0 0 360 240" role="img" aria-label="Capillary tube"></svg>
           <div class="mini-controls"><label class="mini" for="m-capS"><span>Surface tension σ</span><output id="o-capS" data-unit="dyn/cm"></output><input type="range" id="m-capS" data-k="capS" min="10" max="80" step="0.5"></label><label class="mini" for="m-capT"><span>Contact angle θ</span><output id="o-capT" data-unit="°"></output><input type="range" id="m-capT" data-k="capT" min="0" max="180" step="1"></label><label class="mini" for="m-capR"><span>Tube radius r</span><output id="o-capR" data-unit="µm"></output><input type="range" id="m-capR" data-k="capR" min="20" max="500" step="5"></label><label class="mini" for="m-capD"><span>Density difference Δρ</span><output id="o-capD" data-unit="g/cm³"></output><input type="range" id="m-capD" data-k="capD" min="0.1" max="13.6" step="0.05"></label></div>
           <div class="readouts" id="cap-ro"></div>
         </article>
-        <article class="card">
+        <article data-m="wet" class="card">
           <h3>Wettability and contact angle <small>slides 21–27, Eq. 8</small></h3>
           <p class="notice">A water drop on rock surrounded by oil. θ is measured <b>through the water</b>: below 90° the rock prefers water, above 90° it prefers oil.</p>
           <svg id="wet-svg" class="viz" viewBox="0 0 360 200" role="img" aria-label="Water drop on rock"></svg>
           <div class="mini-controls"><label class="mini" for="m-wetT"><span>Contact angle θ</span><output id="o-wetT" data-unit="°"></output><input type="range" id="m-wetT" data-k="wetT" min="0" max="180" step="1"></label><label class="mini" for="m-wetS"><span>Oil–water IFT σow</span><output id="o-wetS" data-unit="dyn/cm"></output><input type="range" id="m-wetS" data-k="wetS" min="5" max="50" step="0.5"></label></div>
           <div class="readouts" id="wet-ro"></div>
         </article>
-        <article class="card wide">
+        <article data-m="tz" class="card wide">
           <h3>Capillary pressure and the transition zone <small>slides 28–36, Eq. 11–12</small></h3>
           <p class="notice">Each pore size holds water up to its own height H = P<sub>c</sub>/(Δρ g). Small pores lift water highest, so the oil–water contact is a <b>transition zone</b>, not a sharp line.</p>
           <svg id="tz-svg" class="viz" viewBox="0 0 800 260" role="img" aria-label="Transition zone"></svg>
           <div class="mini-controls"><label class="mini" for="m-tzS"><span>Oil–water IFT σow</span><output id="o-tzS" data-unit="dyn/cm"></output><input type="range" id="m-tzS" data-k="tzS" min="5" max="50" step="0.5"></label><label class="mini" for="m-tzT"><span>Contact angle θ</span><output id="o-tzT" data-unit="°"></output><input type="range" id="m-tzT" data-k="tzT" min="0" max="89" step="1"></label><label class="mini" for="m-tzRmin"><span>Smallest pore radius</span><output id="o-tzRmin" data-unit="µm"></output><input type="range" id="m-tzRmin" data-k="tzRmin" min="0.5" max="20" step="0.5"></label><label class="mini" for="m-tzRmax"><span>Largest pore radius</span><output id="o-tzRmax" data-unit="µm"></output><input type="range" id="m-tzRmax" data-k="tzRmax" min="20" max="200" step="5"></label><label class="mini" for="m-tzD"><span>Water–oil density difference</span><output id="o-tzD" data-unit="g/cm³"></output><input type="range" id="m-tzD" data-k="tzD" min="0.05" max="0.5" step="0.01"></label></div>
           <div class="readouts" id="tz-ro"></div>
         </article>
-        <article class="card">
+        <article data-m="kr2" class="card">
           <h3>Two-phase relative permeability <small>slides 41–43, Eq. 19–22</small></h3>
           <p class="notice">The two phases get in each other's way, so k<sub>rw</sub> + k<sub>ro</sub> stays below 1. Naar–Henderson oil k<sub>r</sub> reaches zero at half the mobile range.</p>
           <div id="kr2-plot" class="pdiv short"></div>
         </article>
-        <article class="card">
+        <article data-m="kr3" class="card">
           <h3>Three-phase oil relative permeability <small>slides 44–49, Eq. 26–36</small></h3>
           <p class="notice">With water, oil and gas together, the three models predict different oil mobility. Pick a water saturation and follow k<sub>ro</sub> as gas saturation rises.</p>
           <div id="kr3-plot" class="pdiv short"></div>
           <div class="mini-controls"><label class="mini" for="m-k3Sw"><span>Water saturation Sw</span><output id="o-k3Sw" data-unit=""></output><input type="range" id="m-k3Sw" data-k="k3Sw" min="0.1" max="0.8" step="0.01"></label></div>
         </article>
-        <article class="card">
+        <article data-m="jam" class="card">
           <h3>Jamin effect: oil at a constriction <small>Exercise 1</small></h3>
           <p class="notice">The oil drop's front meniscus sits in the narrow throat. It moves only if the pressure you apply beats the <b>capillary barrier</b> 2σcosθ(1/r<sub>B</sub> − 1/r<sub>A</sub>).</p>
           <svg id="jam-svg" class="viz" viewBox="0 0 360 170" role="img" aria-label="Oil drop at a constriction"></svg>
           <div class="mini-controls"><label class="mini" for="m-jrA"><span>Rear radius rA</span><output id="o-jrA" data-unit="µm"></output><input type="range" id="m-jrA" data-k="jrA" min="5" max="80" step="1"></label><label class="mini" for="m-jrB"><span>Front radius rB</span><output id="o-jrB" data-unit="µm"></output><input type="range" id="m-jrB" data-k="jrB" min="2" max="80" step="1"></label><label class="mini" for="m-jS"><span>IFT σ</span><output id="o-jS" data-unit="mN/m"></output><input type="range" id="m-jS" data-k="jS" min="1" max="50" step="0.5"></label><label class="mini" for="m-jT"><span>Contact angle θ</span><output id="o-jT" data-unit="°"></output><input type="range" id="m-jT" data-k="jT" min="0" max="85" step="1"></label><label class="mini" for="m-jP"><span>Available pA − pB</span><output id="o-jP" data-unit="kPa"></output><input type="range" id="m-jP" data-k="jP" min="0" max="10" step="0.05"></label></div>
           <div class="readouts" id="jam-ro"></div>
         </article>
-        <article class="card">
+        <article data-m="pd" class="card">
           <h3>Pore doublet <small>Exercise 2</small></h3>
           <p class="notice">Two pores in parallel share the same pressure drop. The <b>smaller</b> pore wins at reservoir rates because its capillary pull is stronger. After it breaks through, does the oil in the other pore stay trapped?</p>
           <svg id="pd-svg" class="viz" viewBox="0 0 360 190" role="img" aria-label="Pore doublet"></svg>
@@ -81,6 +81,6 @@
     </main>
   </div>
 </div>
-<script type="module" src="js/pore.js?v=2"></script>
+<script type="module" src="js/pore.js?v=3"></script>
 </body>
 </html>
