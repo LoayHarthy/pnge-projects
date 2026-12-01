@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPR &amp; VLP Lab</title>
+<meta name="description" content="Interactive IPR (Vogel, Wiggins, Standing, Fetkovich, Darcy) and VLP (pressure traverse, gradient curves) with nodal analysis and model comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/nodal.css">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+<!--APP-START-->
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 6 C 10 7, 18 12, 24 27" fill="none" stroke="var(--c2)" stroke-width="3" stroke-linecap="round"/><path d="M4 22 C 12 17, 20 14, 28 12" fill="none" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/><circle cx="15.5" cy="15.2" r="3.2" fill="var(--front)"/></svg>
+      </span>
+      <div>
+        <h1>IPR &amp; VLP Lab</h1>
+        <p class="sub">Production engineering · reservoir deliverability and nodal analysis</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="theme" role="radiogroup" aria-label="Colour theme">
+        <button type="button" id="theme-light" class="theme-btn" role="radio" data-theme-set="light" aria-checked="false" title="Light mode">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>Light</button>
+        <button type="button" id="theme-dark" class="theme-btn" role="radio" data-theme-set="dark" aria-checked="false" title="Dark mode">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>Dark</button>
+        <button type="button" id="theme-auto" class="theme-btn" role="radio" data-theme-set="auto" aria-checked="true" title="Follow the system setting">Auto</button>
+      </div>
+      <div class="mode" role="radiogroup" aria-label="IPR mode">
+        <button type="button" id="mode-single" class="mode-btn" role="radio" data-mode="single" aria-checked="true">Single model</button>
+        <button type="button" id="mode-compare" class="mode-btn" role="radio" data-mode="compare" aria-checked="false">Compare models</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="inputs" id="inputs" aria-label="Input parameters">
+      <div class="inputs-head">
+        <h2><span class="step-tag">Inputs</span> Parameters</h2>
+        <button type="button" class="ghost small" id="reset">Reset to lecture values</button>
+      </div>
+      <details class="group" open id="grp-models">
+        <summary>IPR model</summary>
+        <p class="gnote" id="models-note">Pick one model. Switch to “Compare models” to overlay several.</p>
+        <div class="model-list" id="model-list"></div>
+      </details>
+      <div id="param-groups"></div>
+    </aside>
+
+    <main class="explorer" aria-label="Results">
+      <section class="kpis" id="kpis" aria-label="Key results"></section>
+
+      <figure class="plot wide nodal">
+        <figcaption><b>Nodal analysis</b> <span>IPR (inflow) and VLP (outflow) at the bottom hole; the crossing is the operating point</span></figcaption>
+        <div id="p-nodal" class="pdiv tall"></div>
+        <div class="plot-tools">
+          <label for="sens-param">Sensitivity</label>
+          <select id="sens-param"></select>
+          <label for="sens-values" class="sr">Values</label>
+          <input type="text" id="sens-values" placeholder="values, comma separated" spellcheck="false">
+          <span class="sens-unit" id="sens-unit"></span>
+          <span class="tabs-spacer"></span>
+          <button type="button" class="ghost small" id="pin">Pin as baseline</button>
+        </div>
+      </figure>
+
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-plots" aria-selected="true" data-tab="plots">Plots</button>
+        <button type="button" role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Calculation steps</button>
+        <button type="button" role="tab" id="tab-hand" aria-selected="false" data-tab="hand">Draw it by hand</button>
+        <button type="button" role="tab" id="tab-notes" aria-selected="false" data-tab="notes">Models &amp; assumptions</button>
+      </nav>
+
+      <section class="panel" id="panel-plots" role="tabpanel" aria-labelledby="tab-plots">
+        <div class="plots">
+          <figure class="plot"><figcaption><b>Dimensionless IPR</b> <span>pwf/p̄r against q/qmax, as on Vogel's chart</span></figcaption><div id="p-dimless" class="pdiv"></div></figure>
+          <figure class="plot"><figcaption><b>Gradient (traverse) curves</b> <span>pressure against depth from 0 psig, with the equivalent-depth construction</span></figcaption><div id="p-traverse" class="pdiv"></div></figure>
+          <figure class="plot"><figcaption><b>Why the VLP is J-shaped</b> <span>hydrostatic and friction parts of pwf − pwh</span></figcaption><div id="p-parts" class="pdiv"></div></figure>
+          <figure class="plot"><figcaption><b>Liquid holdup along the tubing</b> <span>at the construction rate</span></figcaption><div id="p-holdup" class="pdiv"></div></figure>
+        </div>
+      </section>
+      <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden><div id="calc" class="calc"></div></section>
+      <section class="panel" id="panel-hand" role="tabpanel" aria-labelledby="tab-hand" hidden><div id="hand" class="calc"></div></section>
+      <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden><div id="notes" class="calc"></div></section>
+
+      <footer class="foot">IPR equations and worked numbers follow Lecture 3, <i>Reservoir deliverability: predicting IPR of oil wells using empirical models</i>. The default inputs reproduce its undersaturated Example 1.</footer>
+    </main>
+  </div>
+</div>
+<!--APP-END-->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
