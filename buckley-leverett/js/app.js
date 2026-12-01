@@ -1,6 +1,6 @@
-import { PRESETS, UNIT_SYSTEMS, solve, history, snapshot, exploreSw, normalize } from './physics.js';
-import { createPlots } from './plots.js';
-import { renderCalc, renderTheory, fx, fs } from './calc.js';
+import { PRESETS, UNIT_SYSTEMS, solve, history, snapshot, exploreSw, normalize } from './physics.js?v=2';
+import { createPlots } from './plots.js?v=2';
+import { renderCalc, renderTheory, fx, fs } from './calc.js?v=2';
 
 // ---------- parameter definitions ----------
 const GROUPS = [
@@ -331,7 +331,7 @@ async function init() {
 
   // 3D (loaded separately so the plots still work if WebGL is unavailable)
   try {
-    const { createCore3D } = await import('./core3d.js');
+    const { createCore3D } = await import('./core3d.js?v=2');
     core = createCore3D($('viewport'));
     core.setOptions(state);
     render3D();

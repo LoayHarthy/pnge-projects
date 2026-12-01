@@ -1,6 +1,6 @@
 // Step-by-step calculation sheet (follows the lecture's calculation sequence, slide 41)
 // and the model/assumptions page. Every number is computed from the current inputs.
-import { outlet } from './physics.js';
+import { outlet } from './physics.js?v=2';
 
 export const fx = (v, d = 4) => (v === null || v === undefined || !isFinite(v) ? '—' : Number(v).toFixed(d));
 export function fs(v, sig = 4) {

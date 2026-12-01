@@ -1,7 +1,7 @@
-import { MODELS } from './ipr.js';
-import { compute, sensitivity, SENS } from './model.js';
-import { createPlots, MODEL_COLOR } from './plots.js';
-import { renderCalc, renderHand, renderNotes } from './calc.js';
+import { MODELS } from './ipr.js?v=4';
+import { compute, sensitivity, SENS } from './model.js?v=4';
+import { createPlots, MODEL_COLOR } from './plots.js?v=4';
+import { renderCalc, renderHand, renderNotes } from './calc.js?v=4';
 
 // Defaults: Lecture 3, undersaturated Example 1 (p̄r 4000 psig, pb 2000 psig, test 200 STB/d at 3000 psig).
 const DEFAULTS = {

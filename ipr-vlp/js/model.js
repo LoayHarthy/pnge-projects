@@ -1,6 +1,6 @@
 // Ties IPR and VLP together: curves, operating points, sensitivity families.
-import { MODELS, buildIPR, sampleIPR, pwfAt, futureIPR, flowEfficiency, darcyJ } from './ipr.js';
-import { vlpCurve, vlpPoint, gradientCurves, traverse, interpP, standingPb, nearestChart } from './vlp.js';
+import { MODELS, buildIPR, sampleIPR, pwfAt, futureIPR, flowEfficiency, darcyJ } from './ipr.js?v=4';
+import { vlpCurve, vlpPoint, gradientCurves, traverse, interpP, standingPb, nearestChart } from './vlp.js?v=4';
 
 export const SENS = {
   none: { label: 'None', unit: '' },

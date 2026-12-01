@@ -1,6 +1,6 @@
 // Calculation sheet, hand-drawing guide and model notes. All numbers come from the current inputs.
-import { vogelD, wigginsD } from './ipr.js';
-import { gradient, nearestChart, vlpPoint } from './vlp.js';
+import { vogelD, wigginsD } from './ipr.js?v=4';
+import { gradient, nearestChart, vlpPoint } from './vlp.js?v=4';
 
 const f0 = (v) => (v === null || v === undefined || !isFinite(v) ? '—' : Math.round(v).toLocaleString('en-US'));
 const fx = (v, d = 3) => (v === null || v === undefined || !isFinite(v) ? '—' : Number(v).toFixed(d));
