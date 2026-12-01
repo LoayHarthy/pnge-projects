@@ -1,4 +1,5 @@
 import { PRESETS, UNIT_SYSTEMS, solve, history, snapshot, exploreSw, normalize } from './physics.js?v=2';
+import { renderHeader, loadShared, saveShared } from '../../shared/common.js?v=2';
 import { createPlots } from './plots.js?v=2';
 import { renderCalc, renderTheory, fx, fs } from './calc.js?v=2';
 
@@ -38,7 +39,7 @@ const P = [
 
 // ---------- state ----------
 const state = {
-  mode: 'water', preset: 'coreA', params: { ...PRESETS.coreA },
+  mode: 'water', preset: 'coreA', params: { ...PRESETS.coreA, ...loadShared() },
   tD: 0.12, swFrac: 0.5, playing: false, speed: 1,
   showRaw: false, fractions: true, baseline: null, tab: 'plots',
 };
@@ -211,6 +212,7 @@ function render3D() {
 }
 function recompute() {
   state.params = normalize(state.params);
+  saveShared(state.params);
   sol = solve(state.params, state.mode);
   hist = history(sol, sol.p.tDend, 360);
   if (state.tD > sol.p.tDend) state.tD = sol.p.tDend;
@@ -268,6 +270,7 @@ function tick(now) {
 
 // ---------- wiring ----------
 async function init() {
+  renderHeader('displacement/index.html', '../');
   buildPresets();
   buildInputs();
   plots = createPlots({ profile: 'p-profile', fw: 'p-fw', kr: 'p-kr', dfw: 'p-dfw', xt: 'p-xt', outlet: 'p-outlet', prod: 'p-prod', rf: 'p-rf', dp: 'p-dp' });
@@ -286,17 +289,6 @@ async function init() {
   const opt3d = () => { state.fractions = $('opt-fractions').checked; core && core.setOptions(state); renderLegend(); };
   $('opt-fractions').addEventListener('change', opt3d);
   // light / dark / auto theme toggle (remembered per browser when storage is available)
-  const applyThemeChoice = (choice) => {
-    const root = document.documentElement;
-    if (choice === 'light' || choice === 'dark') root.setAttribute('data-theme', choice);
-    else root.removeAttribute('data-theme');
-    document.querySelectorAll('.theme-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeSet === choice)));
-    try { localStorage.setItem('bl-theme', choice); } catch (e) { /* storage unavailable */ }
-  };
-  document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => applyThemeChoice(b.dataset.themeSet)));
-  let savedTheme = 'auto';
-  try { savedTheme = localStorage.getItem('bl-theme') || 'auto'; } catch (e) { /* ignore */ }
-  applyThemeChoice(savedTheme);
   $('pin').addEventListener('click', () => {
     if (state.baseline) { state.baseline = null; $('pin').textContent = 'Pin as baseline'; $('pin').classList.remove('active'); }
     else {

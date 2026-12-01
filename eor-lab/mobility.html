@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mobility Ratio · EOR Lab</title>
+<meta name="description" content="Mobility, mobility ratio, front stability and the pressure cost of polymer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/style.css?v=2">
+<link rel="stylesheet" href="shared/lab.css?v=2">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <div id="site-header"></div>
+  <div class="layout">
+    <aside class="inputs" aria-label="Inputs">
+      <div class="inputs-head"><h2><span class="step-tag">Inputs</span></h2><button type="button" class="ghost small" id="reset">Reset</button></div>
+      <div class="examples" id="examples"></div>
+      <div id="panel"></div>
+    </aside>
+    <main class="explorer">
+      <section class="intro-card"><h2>Mobility ratio: why fast water can leave oil behind</h2><p>The mobility ratio compares how easily the injected fluid and the oil move. It decides whether small irregularities in the front die out or grow into fingers.</p></section>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-exp" aria-selected="true" data-tab="exp">Experiments</button>
+        <button type="button" role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Calculation sheet</button>
+      </nav>
+      <section class="panel" id="panel-exp" role="tabpanel"><div class="cards">
+        <article class="card">
+          <h3>Mobility and mobility ratio <small>slides 4–10</small></h3>
+          <p class="notice">Mobility λ = k k<sub>r</sub>/μ says how easily a fluid moves. M compares the injectant <b>behind</b> the front with the oil <b>ahead</b> of it.</p>
+          <div id="mob-plot" class="pdiv short"></div>
+          <div class="readouts" id="mob-ro"></div>
+        </article>
+        <article class="card">
+          <h3>Water or polymer? <small>slides 17–18</small></h3>
+          <p class="notice">Thickening the injected water lowers its mobility. Pick the mobility ratio you want and read the viscosity that gives it.</p>
+          <div class="mini-controls"><label class="mini" for="m-Mtarget"><span>Target mobility ratio</span><output id="o-Mtarget" data-unit=""></output><input type="range" id="m-Mtarget" data-k="Mtarget" min="0.1" max="5" step="0.05"></label></div>
+          <div id="poly-tbl"></div>
+        </article>
+        <article class="card wide">
+          <h3>Does a small lead grow into a finger? <small>slides 11–14</small></h3>
+          <p class="notice">Two identical paths at the same pressure drop. One front starts slightly ahead (0.45 L against 0.40 L). With <b>M &gt; 1</b> the lead grows, with <b>M = 1</b> it stays, with <b>M &lt; 1</b> it shrinks. Change the injected viscosity on the left and press play.</p>
+          <svg id="race-svg" class="viz" viewBox="0 0 800 170" role="img" aria-label="Two fronts racing"></svg>
+          <div class="playrow"><button type="button" class="playbtn" id="race-play" aria-label="Play">▶</button><input type="range" id="race-t" min="0" max="1000" value="0" aria-label="Time"></div>
+          <div class="readouts" id="race-ro"></div>
+          <div id="race-plot" class="pdiv short"></div>
+        </article>
+        <article class="card">
+          <h3>The pressure cost of mobility control <small>slide 19</small></h3>
+          <p class="notice">At the same injection rate, a less mobile injectant needs more pressure: ΔP = u R. Move the front position to compare.</p>
+          <div class="mini-controls"><label class="mini" for="m-xfCost"><span>Front position xf / L</span><output id="o-xfCost" data-unit=""></output><input type="range" id="m-xfCost" data-k="xfCost" min="0" max="1" step="0.01"></label></div>
+          <div id="cost-plot" class="pdiv short"></div>
+          <div class="readouts" id="cost-ro"></div>
+        </article>
+        <article class="card">
+          <h3>Better contact recovers more oil <small>slide 16</small></h3>
+          <p class="notice">Residual oil in the contacted rock is the same either way. Mobility control helps by <b>contacting more rock</b>.</p>
+          <div class="mini-controls"><label class="mini" for="m-contact"><span>Contacted pore-volume units (of 100)</span><output id="o-contact" data-unit=""></output><input type="range" id="m-contact" data-k="contact" min="0" max="100" step="1"></label></div>
+          <svg id="contact-svg" class="viz" viewBox="0 0 400 120" role="img" aria-label="Contacted and uncontacted pore volume"></svg>
+          <div class="readouts" id="contact-ro"></div>
+        </article>
+      </div></section>
+      <section class="panel" id="panel-calc" role="tabpanel" hidden><div id="calc" class="calc"></div></section>
+      <footer class="foot">Equations and worked examples follow the course slides (Dr. Alireza Kazemi, Secondary and Enhanced Oil Recovery). Values marked “chart read” come from digitized slide charts and are good to about two significant figures.</footer>
+    </main>
+  </div>
+</div>
+<script type="module" src="js/mobility.js?v=2"></script>
+</body>
+</html>

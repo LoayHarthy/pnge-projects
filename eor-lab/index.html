@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOR Lab</title>
+<meta name="description" content="Interactive course lab for secondary and enhanced oil recovery: pore scale, Buckley–Leverett displacement, mobility ratio and reservoir sweep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/style.css?v=2">
+<link rel="stylesheet" href="shared/lab.css?v=2">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <div id="site-header"></div>
+  <div class="layout">
+    <aside class="inputs" aria-label="Inputs">
+      <div class="inputs-head"><h2><span class="step-tag">Inputs</span></h2><button type="button" class="ghost small" id="reset">Reset</button></div>
+      <div class="examples" id="examples"></div>
+      <div id="panel"></div>
+    </aside>
+    <main class="explorer">
+      <section class="intro-card"><h2>Background: why EOR?</h2><p>Primary and secondary recovery leave a large share of the oil in place. This page shows where that oil sits and how the rest of the course measures it.</p></section>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-exp" aria-selected="true" data-tab="exp">Experiments</button>
+        <button type="button" role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Calculation sheet</button>
+      </nav>
+      <section class="panel" id="panel-exp" role="tabpanel"><div class="cards">
+        <article class="card wide">
+          <h3>From primary recovery to EOR <small>Chapter 1, slides 6–24</small></h3>
+          <div class="stage-flow">
+            <div class="stage-box"><h4>Primary</h4><span class="tag">natural reservoir energy · about 10% (up to 70–80% with strong water drive)</span>
+              <ul><li>Depletion: rock and fluid expansion, solution gas, gas cap</li><li>Water drive (edge or bottom)</li><li>Gravity drainage, compaction, combination</li></ul></div>
+            <div class="stage-box"><h4>Secondary</h4><span class="tag">add energy · primary + secondary ≈ 35–50% OOIP</span>
+              <ul><li>Water injection (waterflooding)</li><li>Immiscible gas injection and pressure maintenance</li></ul></div>
+            <div class="stage-box"><h4>Tertiary / EOR</h4><span class="tag">change how oil is displaced</span>
+              <ul><li>Thermal: steam, combustion, hot water, SAGD</li><li>Miscible gas: hydrocarbon, CO₂, N₂, flue gas</li><li>Chemical: polymer, surfactant, alkaline, microbial</li></ul></div>
+          </div>
+          <p class="notice">EOR is defined by what it does, not by when it is used: it injects energy or fluids that <b>improve displacement</b>, at any stage of production.</p>
+        </article>
+        <article class="card wide">
+          <h3>Overall recovery: E = E<sub>D</sub> × E<sub>V</sub> <small>Chapter 1, Eq. 1–3</small></h3>
+          <p class="notice">Oil stays behind for two reasons: <b>residual oil</b> in the rock the water reached, and <b>bypassed oil</b> in rock it never reached. Move the sliders on the left and watch both parts.</p>
+          <svg id="ov-bar" class="viz" viewBox="0 0 800 150" role="img" aria-label="Pore volume breakdown"></svg>
+          <div class="readouts" id="ov-ro"></div>
+        </article>
+        <article class="card wide">
+          <h3>Where each chapter fits</h3>
+          <div class="chapter-list">
+            <a href="pore.html"><span class="ch">Ch 2</span><span><b>Pore scale</b><small>Capillary forces, wettability and trapping set the residual oil S<sub>or</sub>, and so E<sub>D</sub>.</small></span></a>
+            <a href="displacement/index.html"><span class="ch">Ch 3</span><span><b>Displacement</b><small>Buckley–Leverett: how a water front moves through one line of rock.</small></span></a>
+            <a href="mobility.html"><span class="ch">Ch 4</span><span><b>Mobility ratio</b><small>M = λ<sub>inj</sub>/λ<sub>o</sub> decides whether fronts stay even or finger.</small></span></a>
+            <a href="sweep.html"><span class="ch">Ch 5</span><span><b>Reservoir sweep</b><small>Patterns, layers and gravity set how much rock is contacted, E<sub>V</sub>.</small></span></a>
+          </div>
+          <p class="notice">The values marked <i class="shared-tag">shared</i> (S<sub>wi</sub>, S<sub>or</sub>, k<sub>rw</sub>, k<sub>ro</sub>, μ<sub>w</sub>, μ<sub>o</sub>) are the same on every page. Change them anywhere and the other chapters use the new values.</p>
+        </article>
+      </div></section>
+      <section class="panel" id="panel-calc" role="tabpanel" hidden><div id="calc" class="calc"></div></section>
+      <footer class="foot">Equations and worked examples follow the course slides (Dr. Alireza Kazemi, Secondary and Enhanced Oil Recovery). Values marked “chart read” come from digitized slide charts and are good to about two significant figures.</footer>
+    </main>
+  </div>
+</div>
+<script type="module" src="js/overview.js?v=2"></script>
+</body>
+</html>
