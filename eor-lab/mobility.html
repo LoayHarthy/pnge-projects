@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="shared/style.css?v=3">
+<link rel="stylesheet" href="shared/style.css?v=4">
 <link rel="stylesheet" href="shared/lab.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 </head>
@@ -28,19 +28,19 @@
         <button type="button" role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Calculation sheet</button>
       </nav>
       <section class="panel" id="panel-exp" role="tabpanel"><div class="cards">
-        <article data-m="mob" class="card">
+        <article class="card">
           <h3>Mobility and mobility ratio <small>slides 4–10</small></h3>
           <p class="notice">Mobility λ = k k<sub>r</sub>/μ says how easily a fluid moves. M compares the injectant <b>behind</b> the front with the oil <b>ahead</b> of it.</p>
           <div id="mob-plot" class="pdiv short"></div>
           <div class="readouts" id="mob-ro"></div>
         </article>
-        <article data-m="poly" class="card">
+        <article class="card">
           <h3>Water or polymer? <small>slides 17–18</small></h3>
           <p class="notice">Thickening the injected water lowers its mobility. Pick the mobility ratio you want and read the viscosity that gives it.</p>
           <div class="mini-controls"><label class="mini" for="m-Mtarget"><span>Target mobility ratio</span><output id="o-Mtarget" data-unit=""></output><input type="range" id="m-Mtarget" data-k="Mtarget" min="0.1" max="5" step="0.05"></label></div>
           <div id="poly-tbl"></div>
         </article>
-        <article data-m="race" class="card wide">
+        <article class="card wide">
           <h3>Does a small lead grow into a finger? <small>slides 11–14</small></h3>
           <p class="notice">Two identical paths at the same pressure drop. One front starts slightly ahead (0.45 L against 0.40 L). With <b>M &gt; 1</b> the lead grows, with <b>M = 1</b> it stays, with <b>M &lt; 1</b> it shrinks. Change the injected viscosity on the left and press play.</p>
           <svg id="race-svg" class="viz" viewBox="0 0 800 170" role="img" aria-label="Two fronts racing"></svg>
@@ -48,14 +48,14 @@
           <div class="readouts" id="race-ro"></div>
           <div id="race-plot" class="pdiv short"></div>
         </article>
-        <article data-m="cost" class="card">
+        <article class="card">
           <h3>The pressure cost of mobility control <small>slide 19</small></h3>
           <p class="notice">At the same injection rate, a less mobile injectant needs more pressure: ΔP = u R. Move the front position to compare.</p>
           <div class="mini-controls"><label class="mini" for="m-xfCost"><span>Front position xf / L</span><output id="o-xfCost" data-unit=""></output><input type="range" id="m-xfCost" data-k="xfCost" min="0" max="1" step="0.01"></label></div>
           <div id="cost-plot" class="pdiv short"></div>
           <div class="readouts" id="cost-ro"></div>
         </article>
-        <article data-m="contact" class="card">
+        <article class="card">
           <h3>Better contact recovers more oil <small>slide 16</small></h3>
           <p class="notice">Residual oil in the contacted rock is the same either way. Mobility control helps by <b>contacting more rock</b>.</p>
           <div class="mini-controls"><label class="mini" for="m-contact"><span>Contacted pore-volume units (of 100)</span><output id="o-contact" data-unit=""></output><input type="range" id="m-contact" data-k="contact" min="0" max="100" step="1"></label></div>
@@ -68,6 +68,6 @@
     </main>
   </div>
 </div>
-<script type="module" src="js/mobility.js?v=3"></script>
+<script type="module" src="js/mobility.js?v=4"></script>
 </body>
 </html>

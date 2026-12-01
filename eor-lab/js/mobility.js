@@ -1,6 +1,6 @@
 /* global Plotly */
-import { stepM, setupSubpages, renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, fx, fs, eq, step, table } from '../shared/common.js?v=3';
-import { lambda, resistance, frontAt, timeTo, MD } from './mobcalc.js?v=3';
+import { renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, fx, fs, eq, step, table } from '../shared/common.js?v=4';
+import { lambda, resistance, frontAt, timeTo, MD } from './mobcalc.js?v=4';
 
 renderHeader('mobility.html');
 const LOCAL = { muInj: 1, k: 100, L: 1, phi: 0.2, dPk: 100, Mtarget: 0.8, xfCost: 0.5, contact: 80 };
@@ -9,7 +9,7 @@ const state = { ...shared, ...LOCAL, muInj: shared.muW };
 const groups = [
   { id: 'sh', title: 'Rock and fluids (shared)', note: 'k_rw is taken behind the front (at Sor); k_ro ahead of it (at Swi).' },
   { id: 'inj', title: 'Injected fluid' },
-  { id: 'core', m: 'mob race', title: 'Flow path' },
+  { id: 'core', title: 'Flow path' },
 ];
 const defs = [
   { k: 'krwMax', g: 'sh', sym: 'krw', nm: 'Water rel. perm. behind the front', u: '–', r: [0.02, 1, 0.01], shared: true },
@@ -33,7 +33,6 @@ document.querySelectorAll('[data-mu]').forEach((b) => b.addEventListener('click'
 document.getElementById('reset').addEventListener('click', () => { Object.assign(state, SHARED_DEFAULTS, LOCAL, { muInj: SHARED_DEFAULTS.muW }); panel.sync(); minis.sync(); raceT = 0; render(); });
 setupTabs();
 onThemeChange(render);
-setupSubpages([{ id: 'mob', label: 'Mobility ratio M' }, { id: 'race', label: 'Finger growth' }, { id: 'poly', label: 'Water or polymer' }, { id: 'cost', label: 'Pressure cost' }, { id: 'contact', label: 'Contact and recovery' }]);
 const $ = (id) => document.getElementById(id);
 const ro = (items) => items.map(([k, v, c]) => `<span class="ro ${c || ''}"><i>${k}</i> ${v}</span>`).join('');
 
@@ -88,8 +87,8 @@ function render() {
   const li = lambda(state.k, state.krwMax, state.muInj), lo = lambda(state.k, state.kroMax, state.muO);
   const M = li / lo;
   const regime = M < 0.98 ? ['Favourable (M < 1)', 'good'] : M <= 1.02 ? ['Neutral (M = 1)', ''] : ['Unfavourable (M > 1)', 'bad'];
-  Plotly.react($('mob-plot'), [{ type: 'bar', x: ['Injectant behind (λinj)', 'Oil ahead (λo)'], y: [li, lo], marker: { color: [state.muInj > state.muW * 1.05 ? T.poly : T.water, T.oil] }, text: [fx(li, 2), fx(lo, 2)], textposition: 'outside', cliponaxis: false, hovertemplate: '%{y:.3f} mD/cP<extra></extra>' }],
-    playout(T, '', 'Mobility (mD/cP)', { showlegend: false, yaxis: { rangemode: 'tozero' } }), PCONFIG);
+  Plotly.react($('mob-plot'), [{ type: 'bar', x: ['Injectant behind (λinj)', 'Oil ahead (λo)'], y: [li, lo], marker: { color: [state.muInj > state.muW * 1.05 ? T.poly : T.water, T.oil] }, text: [fx(li, 2), fx(lo, 2)], textposition: 'outside', cliponaxis: false, textfont: { size: 13, color: T.fg }, hovertemplate: '%{y:.3f} mD/cP<extra></extra>' }],
+    playout(T, '', 'Mobility (mD/cP)', { showlegend: false, yaxis: { range: [0, Math.max(li, lo) * 1.25] }, margin: { t: 28 } }), PCONFIG);
   $('mob-ro').innerHTML = ro([['λinj = k krw/μinj', `${fx(li, 3)} mD/cP`], ['λo = k kro/μo', `${fx(lo, 3)} mD/cP`], ['M = λinj/λo', fx(M, 3), 'big'], ['', regime[0], regime[1]]]);
 
   // polymer target
@@ -120,21 +119,21 @@ function render() {
   const race = drawRace(T);
   $('calc').innerHTML = [
     `<p class="intro">Chapter 4 equations with your current values (k in mD, μ in cP, so λ is in mD/cP).</p>`,
-    stepM('mob', 1, 'Mobility and mobility ratio (slides 4–6)', [
+    step(1, 'Mobility and mobility ratio (slides 4–6)', [
       eq(`λinj = k krw/μinj = ${state.k} × ${state.krwMax} / ${state.muInj} = ${fx(li, 3)} mD/cP`),
       eq(`λo = k kro/μo = ${state.k} × ${state.kroMax} / ${state.muO} = ${fx(lo, 3)} mD/cP`),
       eq(`M = λinj,behind / λo,ahead = ${fx(li, 3)} / ${fx(lo, 3)} = ${fx(M, 4)}  → ${regime[0]}`),
     ].join('')),
-    stepM('race', 2, 'Does a protrusion grow? (slides 11–13)', [
+    step(2, 'Does a protrusion grow? (slides 11–13)', [
       eq(`R = xf/λinj + (L − xf)/λo, with L = 1`),
       eq(`Reference xf = 0.40: R = 0.40/${fx(li, 3)} + 0.60/${fx(lo, 3)} = ${fx(resistance(0.4, 1, li, lo), 5)}`),
       eq(`Advanced xf = 0.45: R = 0.45/${fx(li, 3)} + 0.55/${fx(lo, 3)} = ${fx(resistance(0.45, 1, li, lo), 5)}`),
       eq(`u_advanced/u_reference = R_reference/R_advanced = ${fx(resistance(0.4, 1, li, lo) / resistance(0.45, 1, li, lo), 4)}`),
     ].join('')),
-    stepM('poly', 3, 'Viscosity for a target M (slides 17–18)', eq(`μinj = krw μo/(kro M) = (${state.krwMax} × ${state.muO})/(${state.kroMax} × ${fx(state.Mtarget, 2)}) = ${fx(muT, 3)} cP`)),
-    stepM('cost', 4, `Pressure cost at constant rate, xf/L = ${fx(state.xfCost, 2)} (slide 19)`, eq(`ΔP_injectant/ΔP_water = R_injectant/R_water = ${fx(resistance(state.xfCost, 1, li, lo), 4)} / ${fx(resistance(state.xfCost, 1, lw, lo), 4)} = ${fx(rNow, 3)}`)),
-    stepM('contact', 5, 'Contact and recovery (slide 16)', eq(`Oil displaced = contacted PV × (Soi − Sor) = ${c} × (${fx(Soi, 2)} − ${fx(Sor, 2)}) = ${fx(disp, 2)} units  → ${fx(disp, 2)}/${fx(100 * Soi, 1)} = ${fx(frac * 100, 1)} % of initial oil`)),
-    stepM('race', 6, 'Front movement used in the animation', eq(`dxf/dt = u/(φ ΔS),  u = ΔP / [xf/λinj + (L − xf)/λo],  ΔS = 1 − Swi − Sor = ${fx(1 - state.Siw - state.Sor, 2)}\nThis is the two-zone resistance model of slide 11 with the water balance of Chapter 5 (slide 57).`)),
+    step(3, 'Viscosity for a target M (slides 17–18)', eq(`μinj = krw μo/(kro M) = (${state.krwMax} × ${state.muO})/(${state.kroMax} × ${fx(state.Mtarget, 2)}) = ${fx(muT, 3)} cP`)),
+    step(4, `Pressure cost at constant rate, xf/L = ${fx(state.xfCost, 2)} (slide 19)`, eq(`ΔP_injectant/ΔP_water = R_injectant/R_water = ${fx(resistance(state.xfCost, 1, li, lo), 4)} / ${fx(resistance(state.xfCost, 1, lw, lo), 4)} = ${fx(rNow, 3)}`)),
+    step(5, 'Contact and recovery (slide 16)', eq(`Oil displaced = contacted PV × (Soi − Sor) = ${c} × (${fx(Soi, 2)} − ${fx(Sor, 2)}) = ${fx(disp, 2)} units  → ${fx(disp, 2)}/${fx(100 * Soi, 1)} = ${fx(frac * 100, 1)} % of initial oil`)),
+    step(6, 'Front movement used in the animation', eq(`dxf/dt = u/(φ ΔS),  u = ΔP / [xf/λinj + (L − xf)/λo],  ΔS = 1 − Swi − Sor = ${fx(1 - state.Siw - state.Sor, 2)}\nThis is the two-zone resistance model of slide 11 with the water balance of Chapter 5 (slide 57).`)),
   ].join('');
   void race;
 }

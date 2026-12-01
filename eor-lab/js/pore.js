@@ -1,6 +1,6 @@
 /* global Plotly */
-import { stepM, setupSubpages, renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, fx, fs, eq, step, table } from '../shared/common.js?v=3';
-import * as P from './porecalc.js?v=3';
+import { renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, fx, fs, eq, step, table } from '../shared/common.js?v=4';
+import * as P from './porecalc.js?v=4';
 
 renderHeader('pore.html');
 const LOCAL = {
@@ -12,7 +12,7 @@ const LOCAL = {
   pr1: 10, pr2: 20, pdp: 2.8, pS: 30,
 };
 const state = { ...loadShared(), ...LOCAL };
-const groups = [{ id: 'sh', m: 'kr2 kr3', title: 'Rock (shared)', note: 'Used by the relative-permeability charts and E_D.' }];
+const groups = [{ id: 'sh', title: 'Rock (shared)', note: 'Used by the relative-permeability charts and E_D.' }];
 const defs = [
   { k: 'Siw', g: 'sh', sym: 'Swi', nm: 'Irreducible water saturation', u: 'fraction', r: [0.05, 0.6, 0.01], shared: true },
   { k: 'Sor', g: 'sh', sym: 'Sor', nm: 'Residual oil saturation', u: 'fraction', r: [0, 0.6, 0.01], shared: true },
@@ -20,17 +20,16 @@ const defs = [
 const panel = buildPanel(document.getElementById('panel'), groups, defs, state, render);
 const minis = bindMinis(state, render);
 const EX = [
-  ['Example 1: capillary rise', { capS: 74.6, capT: 38, capR: 100, capD: 1 }, 'cap'],
-  ['Exercise 1: Jamin', { jrA: 40, jrB: 10, jS: 30, jT: 0, jP: 3 }, 'jam'],
-  ['Exercise 1, step 3: IFT 10 mN/m', { jrA: 40, jrB: 10, jS: 10, jT: 0, jP: 3 }, 'jam'],
-  ['Exercise 2: pore doublet', { pr1: 10, pr2: 20, pdp: 2.8, pS: 30 }, 'pd'],
+  ['Example 1: capillary rise', { capS: 74.6, capT: 38, capR: 100, capD: 1 }],
+  ['Exercise 1: Jamin', { jrA: 40, jrB: 10, jS: 30, jT: 0, jP: 3 }],
+  ['Exercise 1, step 3: IFT 10 mN/m', { jrA: 40, jrB: 10, jS: 10, jT: 0, jP: 3 }],
+  ['Exercise 2: pore doublet', { pr1: 10, pr2: 20, pdp: 2.8, pS: 30 }],
 ];
-document.getElementById('examples').innerHTML = '<span class="lbl" data-m="cap jam pd">Slide examples</span>' + EX.map(([n, , m], i) => `<button type="button" class="ghost small" data-ex="${i}" data-m="${m}">${n}</button>`).join('');
+document.getElementById('examples').innerHTML = '<span class="lbl">Slide examples</span>' + EX.map(([n], i) => `<button type="button" class="ghost small" data-ex="${i}">${n}</button>`).join('');
 document.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { Object.assign(state, EX[+b.dataset.ex][1]); minis.sync(); pdT = 0; render(); }));
 document.getElementById('reset').addEventListener('click', () => { Object.assign(state, SHARED_DEFAULTS, LOCAL); panel.sync(); minis.sync(); pdT = 0; render(); });
 setupTabs();
 onThemeChange(render);
-setupSubpages([{ id: 'cap', label: 'Capillary rise' }, { id: 'wet', label: 'Wettability' }, { id: 'tz', label: 'Transition zone' }, { id: 'kr2', label: 'Two-phase kr' }, { id: 'kr3', label: 'Three-phase kr' }, { id: 'jam', label: 'Jamin effect' }, { id: 'pd', label: 'Pore doublet' }]);
 
 const $ = (id) => document.getElementById(id);
 const ro = (items) => items.map(([k, v, c]) => `<span class="ro ${c || ''}"><i>${k}</i> ${v}</span>`).join('');
@@ -135,7 +134,7 @@ function drawJamin() {
   const avail = state.jP * 1000;
   const moves = avail > j.dp;
   const hA = Math.min(60, 4 + state.jrA * 0.7), hB = Math.min(60, 3 + state.jrB * 0.7), cy = 85;
-  const shift = moves ? 70 : 0;
+  const shift = moves ? 40 : 0; // rear meniscus stays in the wide section, front moves into the throat
   const pore = `M10 ${cy - hA} H150 L210 ${cy - hB} H350 V${cy + hB} H210 L150 ${cy + hA} H10 Z`;
   const cos = Math.cos(state.jT * Math.PI / 180);
   const xr = 90 + shift, xf = 190 + shift;
@@ -205,27 +204,27 @@ function calc(cap, tz, jm, pd) {
   const sw = 0.5 * (state.Siw + 1);
   return [
     `<p class="intro">Chapter 2 equations with the values currently set in each experiment.</p>`,
-    stepM('cap', 1, 'Capillary rise (Eq. 6–7)', [
+    step(1, 'Capillary rise (Eq. 6–7)', [
       eq(`σ cosθ (2πr) = πr² h (ρw − ρa) g   ⇒   h = 2σcosθ / [r (ρw − ρa) g]`),
       eq(`h = 2 × ${state.capS} × cos(${state.capT}°) / [${fs(state.capR * 1e-4, 3)} cm × ${state.capD} × 980] = ${fx(cap.h, 3)} cm`),
       eq(`Inverse (Example 1): σ = r h Δρ g/(2cosθ) = (100×10⁻⁴)(12)(1)(980)/(2 × 0.788) = ${fx(P.sigmaFromRise(100, 12, 1, 38), 1)} dyn/cm`),
     ].join('')),
-    stepM('wet', 2, 'Contact angle (Eq. 8)', eq(`σos − σws = σow cosθ = ${state.wetS} × cos(${state.wetT}°) = ${fx(state.wetS * Math.cos(state.wetT * Math.PI / 180), 3)} dyn/cm   → ${P.wettability(state.wetT)}`)),
-    stepM('tz', 3, 'Capillary pressure and transition zone (Eq. 11–12, slide 36)', [
+    step(2, 'Contact angle (Eq. 8)', eq(`σos − σws = σow cosθ = ${state.wetS} × cos(${state.wetT}°) = ${fx(state.wetS * Math.cos(state.wetT * Math.PI / 180), 3)} dyn/cm   → ${P.wettability(state.wetT)}`)),
+    step(3, 'Capillary pressure and transition zone (Eq. 11–12, slide 36)', [
       eq(`Pc = 2σow cosθ / r     H = Pc / (Δρ g)`),
       eq(`Smallest pore r = ${state.tzRmin} µm: Pc = ${fs(2 * state.tzS * Math.cos(state.tzT * Math.PI / 180) / (state.tzRmin * 1e-4) / 10, 4)} Pa → H = ${fs(tz.Hsmall, 4)} m`),
       eq(`Largest pore r = ${state.tzRmax} µm: H = ${fs(tz.Hlarge, 4)} m     Transition zone = ${fs(tz.thickness, 4)} m`),
     ].join('')),
-    stepM('kr2 kr3', 4, `Relative permeability at Sw = ${fx(sw, 3)} (Eq. 19–22)`, [
+    step(4, `Relative permeability at Sw = ${fx(sw, 3)} (Eq. 19–22)`, [
       eq(`Snw = (Sw − Siw)/(1 − Siw) = (${fx(sw, 3)} − ${fx(state.Siw, 2)})/${fx(1 - state.Siw, 2)} = ${fx(P.snw(sw, state.Siw), 4)}`),
       eq(`krw = Snw⁴ = ${fx(P.coreyKrw(sw, state.Siw), 4)}   kro,Corey = (1 − Snw)²(1 − Snw²) = ${fx(P.coreyKrnw(sw, state.Siw), 4)}   kro,Naar–Henderson = ${fx(P.naarKrow(sw, state.Siw), 4)}`),
     ].join('')),
-    stepM('jam', 5, 'Jamin effect (Exercise 1)', [
+    step(5, 'Jamin effect (Exercise 1)', [
       eq(`po − pA = 2σcosθ/rA = ${fs(jm.j.pcA, 4)} Pa     po − pB = 2σcosθ/rB = ${fs(jm.j.pcB, 4)} Pa`),
       eq(`Δp_th = pA − pB = 2σcosθ (1/rB − 1/rA) = ${fs(jm.j.dp, 4)} Pa`),
       eq(`Available ${fs(state.jP * 1000, 4)} Pa ${jm.moves ? '>' : '<'} ${fs(jm.j.dp, 4)} Pa → ${jm.moves ? 'the oil passes' : 'the oil is trapped'}`),
     ].join('')),
-    stepM('pd', 6, 'Pore doublet (Exercise 2): L = 10 mm, μ = 1 mPa·s, θ = 0°', [
+    step(6, 'Pore doublet (Exercise 2): L = 10 mm, μ = 1 mPa·s, θ = 0°', [
       eq(`vi = [ri²/(8μL)] (Pc,i − ΔpBA),  Pc,i = 2σ/ri`),
       table(['', 'Pore 1', 'Pore 2'], [
         ['Radius (µm)', state.pr1, state.pr2], ['Pc,i (Pa)', fs(s.pc1, 4), fs(s.pc2, 4)],

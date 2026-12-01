@@ -149,7 +149,7 @@ export function fs(v, sig = 4) {
   return Number(v.toFixed(Math.min(d, 6))).toLocaleString('en-US', { maximumFractionDigits: 6 });
 }
 export const eq = (s, cls = '') => `<div class="eq ${cls}">${s}</div>`;
-export const step = (n, title, body, m = '') => `<section class="cstep"${m ? ` data-m="${m}"` : ''}><div class="n">${n}</div><h3>${title}</h3><div class="body">${body}</div></section>`;
+export const step = (n, title, body) => `<section class="cstep"><div class="n">${n}</div><h3>${title}</h3><div class="body">${body}</div></section>`;
 export const table = (head, rows) => `<div class="tbl"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 export const chartTag = '<span class="chart-tag" title="Value read from a digitized chart in the slides (about 2 significant figures)">chart read</span>';
 
@@ -173,15 +173,18 @@ export function bindMinis(state, onChange) {
   return { sync() { inputs.forEach((inp) => { inp.value = state[inp.dataset.k]; show(inp); }); } };
 }
 
+/** step() tagged for one or more method pages. */
+export const stepM = (m, ...a) => step(...a).replace('<section class="cstep"', `<section class="cstep" data-m="${m}"`);
+
 /**
- * One page per model inside a chapter. models: [{id, label}]. Content tagged with
- * data-m="id1 id2" is shown only for those models; untagged content is always shown.
+ * One page per method inside a chapter. The method buttons sit on the right of the chapter row.
+ * Content tagged data-m="id1 id2" shows only on those pages; untagged content always shows.
  */
 export function setupSubpages(models, onChange) {
-  const nav = document.createElement('nav');
-  nav.className = 'subnav'; nav.setAttribute('aria-label', 'Models in this chapter');
+  const nav = document.createElement('div');
+  nav.className = 'subnav'; nav.setAttribute('role', 'navigation'); nav.setAttribute('aria-label', 'Methods in this chapter');
   nav.innerHTML = models.map((m) => `<a href="#${m.id}" data-sub="${m.id}">${m.label}</a>`).join('');
-  document.querySelector('.chapnav').after(nav);
+  document.querySelector('.chapnav').appendChild(nav);
   const style = document.createElement('style');
   document.head.appendChild(style);
   document.querySelectorAll('.cards').forEach((c) => c.classList.add('single'));
@@ -189,11 +192,11 @@ export function setupSubpages(models, onChange) {
     const id = models.some((m) => m.id === location.hash.slice(1)) ? location.hash.slice(1) : models[0].id;
     style.textContent = `[data-m]:not([data-m~="${id}"]) { display: none !important; }`;
     nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.sub === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const t = models.find((m) => m.id === id);
+    const h = document.getElementById('method-title'); if (h) h.textContent = t.label;
     onChange && onChange(id);
     setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
   };
   window.addEventListener('hashchange', show);
   show();
 }
-/** step() tagged for one or more models. */
-export const stepM = (m, ...a) => step(...a).replace('<section class="cstep"', `<section class="cstep" data-m="${m}"`);

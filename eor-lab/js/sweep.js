@@ -1,7 +1,7 @@
 /* global Plotly */
-import { stepM, setupSubpages, renderHeader, loadShared, saveShared, SHARED_DEFAULTS, mobilityRatio, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, alpha, fx, fs, eq, step, table, chartTag } from '../shared/common.js?v=3';
-import * as S from './sweepcalc.js?v=3';
-import { FIG410, eaBT, eaFromFw } from './charts.js?v=3';
+import { stepM, setupSubpages, renderHeader, loadShared, saveShared, SHARED_DEFAULTS, mobilityRatio, buildPanel, setupTabs, onThemeChange, bindMinis, theme, playout, PCONFIG, alpha, fx, fs, eq, step, table, chartTag } from '../shared/common.js?v=4';
+import * as S from './sweepcalc.js?v=4';
+import { FIG410, eaBT, eaFromFw } from './charts.js?v=4';
 
 renderHeader('sweep.html');
 const LOCAL = {

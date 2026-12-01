@@ -1,4 +1,4 @@
-import { renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, fx, eq, step, table } from '../shared/common.js?v=3';
+import { renderHeader, loadShared, saveShared, SHARED_DEFAULTS, buildPanel, setupTabs, onThemeChange, fx, eq, step, table } from '../shared/common.js?v=4';
 
 renderHeader('index.html');
 const S = loadShared();
